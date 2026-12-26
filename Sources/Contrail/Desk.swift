@@ -15,6 +15,7 @@ import Observation
     private(set) var lastWorked: Date?
     private(set) var folders = Settings.folders
     private(set) var leftOut = Settings.leftOut
+    private(set) var names = Settings.names
     private(set) var projects: [Project] = []
     private(set) var unreadable: [String] = []
     private(set) var isLooking = false
@@ -26,7 +27,7 @@ import Observation
 
     var today: Selection { .day(Calendar.current.startOfDay(for: now)) }
 
-    var report: Report { Report(selection, histories: histories, now: now) }
+    var report: Report { Report(selection, histories: histories.map(named), now: now) }
 
     var problem: Problem? {
         if folders.isEmpty { return .noFolders }
@@ -101,6 +102,17 @@ import Observation
     private func tally() {
         days = Day.lastSeven(histories: histories, now: now)
         lastWorked = Day.lastWorked(histories: histories, now: now)
+    }
+
+    func rename(_ project: Project, to name: String) {
+        names[project.path] = name.isEmpty ? nil : name
+        Settings.names = names
+    }
+
+    private func named(_ history: History) -> History {
+        let name = names[history.project.path]?.trimmingCharacters(in: .whitespaces) ?? ""
+        guard !name.isEmpty else { return history }
+        return History(project: Project(path: history.project.path, name: name), commits: history.commits)
     }
 
     private func saveFolders() {

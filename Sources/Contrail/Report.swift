@@ -56,6 +56,7 @@ nonisolated struct Report {
     struct Entry: Identifiable {
         let project: Project
         let lines: [String]
+        let updates: Int
         var id: String { project.id }
     }
 
@@ -67,21 +68,33 @@ nonisolated struct Report {
         self.dates = dates
         entries = histories.compactMap { history in
             var seen = Set<String>()
-            let lines = history.commits
+            let updates = history.commits
                 .filter { dates.contains($0.written) }
                 .sorted { $0.written < $1.written }
-                .map { Wording.plain($0.message) }
-                .filter { seen.insert($0.lowercased()).inserted }
-            return lines.isEmpty ? nil : Entry(project: history.project, lines: lines)
+                .map { Update($0.message) }
+                .filter { seen.insert($0.text.lowercased()).inserted }
+            return updates.isEmpty ? nil : Entry(project: history.project, lines: Self.lines(updates), updates: updates.count)
         }
-        .sorted { ($1.lines.count, $0.project.name) < ($0.lines.count, $1.project.name) }
+        .sorted { ($1.updates, $0.project.name) < ($0.updates, $1.project.name) }
     }
 
-    var updates: Int { entries.map(\.lines.count).reduce(0, +) }
+    var updates: Int { entries.map(\.updates).reduce(0, +) }
 
     var text: String {
         entries
             .map { ([$0.project.name] + $0.lines.map { "• \($0)" }).joined(separator: "\n") }
             .joined(separator: "\n\n")
+    }
+
+    private static func lines(_ updates: [Update]) -> [String] {
+        func texts(_ kinds: Update.Kind...) -> [String] {
+            kinds.flatMap { kind in updates.filter { $0.kind == kind }.map(\.text) }
+        }
+        let main = texts(.new, .change, .fix)
+        let packages = updates.contains { $0.kind == .packages } ? ["Updated packages"] : []
+        let internalWork = texts(.internalWork)
+        guard !main.isEmpty, !internalWork.isEmpty else { return main + packages + internalWork }
+        let changes = internalWork.count == 1 ? "a small behind-the-scenes change" : "\(internalWork.count) small behind-the-scenes changes"
+        return main + packages + ["Made \(changes)"]
     }
 }

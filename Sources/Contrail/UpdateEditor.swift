@@ -35,7 +35,7 @@ struct UpdateEditor: NSViewRepresentable {
     func updateNSView(_ scroll: NSScrollView, context: Context) {
         context.coordinator.parent = self
         let editor = scroll.documentView as! TrailTextView
-        editor.updates = Dictionary(entries.map { ($0.project.name, $0.lines.count) }) { first, _ in first }
+        editor.updates = Dictionary(entries.map { ($0.project.name, $0.updates) }) { first, _ in first }
         guard editor.string != text else { return }
         editor.string = text
         editor.undoManager?.removeAllActions(withTarget: editor.textStorage!)

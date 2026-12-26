@@ -28,11 +28,15 @@ struct SettingsView: View {
                             Text(project.name)
                             Text(short(project.path))
                         }
+                        if !desk.leftOut.contains(project.path) {
+                            TextField("Name in your update", text: Binding { desk.names[project.path] ?? "" } set: { desk.rename(project, to: $0) }, prompt: Text("e.g., Web app"))
+                                .accessibilityLabel("Name for \(project.name) in your update")
+                        }
                     }
                 } header: {
                     Text("Projects in your update")
                 } footer: {
-                    Text("Switch off anything you don't want to show.").frame(maxWidth: .infinity, alignment: .leading)
+                    Text("Give a project a name your readers will know. Switch off anything you don't want to show.").frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
         }

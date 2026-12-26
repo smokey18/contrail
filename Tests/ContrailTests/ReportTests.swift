@@ -59,6 +59,14 @@ struct ReportTests {
         #expect(report(.day(date(23, 0)), now: date(23, 10), commits).text == "Shifts\n• Added b\n• Added a")
     }
 
+    @Test func `new work comes first and behind the scenes work is summed up`() {
+        let messages = ["fix: correct the price", "test: cover the price", "chore(deps): update laravel", "refactor: tidy up the price", "feat: add gift cards"]
+        let commits = messages.enumerated().map { Commit(written: date(23, 8, $0.offset), message: $0.element) }
+        let report = report(.day(date(23, 0)), now: date(23, 10), commits)
+        #expect(report.text == "Shifts\n• Added gift cards\n• Corrected the price\n• Updated packages\n• Made 2 small behind-the-scenes changes")
+        #expect(report.updates == 5)
+    }
+
     @Test func `there is no last working day without earlier commits`() {
         #expect(Day.lastWorked(histories: histories([Commit(written: date(23, 9), message: "add a")]), now: date(23, 10), calendar: calendar) == nil)
     }

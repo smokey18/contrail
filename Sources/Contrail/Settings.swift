@@ -15,6 +15,11 @@ enum Settings {
         set { UserDefaults.standard.set(newValue.sorted(), forKey: "leftOut") }
     }
 
+    static var names: [String: String] {
+        get { UserDefaults.standard.dictionary(forKey: "names") as? [String: String] ?? [:] }
+        set { UserDefaults.standard.set(newValue, forKey: "names") }
+    }
+
     static var shortcut: Shortcut {
         get {
             UserDefaults.standard.data(forKey: "shortcut").flatMap { try? JSONDecoder().decode(Shortcut.self, from: $0) } ?? Shortcut()

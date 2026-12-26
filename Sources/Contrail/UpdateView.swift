@@ -75,7 +75,7 @@ struct UpdateView: View {
                 Text("Could not read \(desk.unreadable.formatted()).").foregroundStyle(Color.amber).padding(.leading, 6)
             }
             if let draft, draft.original != report.text {
-                Text("Your commits changed since you edited this. Start over to see the latest.")
+                Text("Your update changed since you edited this. Start over to see the latest.")
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.leading, 6)
             }
