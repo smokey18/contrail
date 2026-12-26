@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/smokey18/contrail/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/release/smokey18/contrail.svg?variant=ghost&amp;font=geist-mono&amp;mode=dark&amp;v=0.1.1&amp;label=RELEASE&amp;logo=lu:Tag&amp;valueColor=FFA84D" /><img alt="Latest release" src="https://shieldcn.dev/github/release/smokey18/contrail.svg?variant=ghost&amp;font=geist-mono&amp;mode=light&amp;v=0.1.1&amp;label=RELEASE&amp;logo=lu:Tag&amp;valueColor=C2560A" /></picture></a>
+  <a href="https://github.com/smokey18/contrail/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/RELEASE-v0.1.1.svg?variant=ghost&amp;font=geist-mono&amp;mode=dark&amp;logo=lu:Tag&amp;valueColor=FFA84D" /><img alt="Latest release" src="https://shieldcn.dev/badge/RELEASE-v0.1.1.svg?variant=ghost&amp;font=geist-mono&amp;mode=light&amp;logo=lu:Tag&amp;valueColor=C2560A" /></picture></a>
   <picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/MACOS-14%2B.svg?variant=ghost&amp;font=geist-mono&amp;mode=dark&amp;logo=apple" /><img alt="macOS 14 or later" src="https://shieldcn.dev/badge/MACOS-14%2B.svg?variant=ghost&amp;font=geist-mono&amp;mode=light&amp;logo=apple" /></picture>
   <a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/LICENCE-MIT.svg?variant=ghost&amp;font=geist-mono&amp;mode=dark&amp;logo=lu:Scale" /><img alt="MIT licence" src="https://shieldcn.dev/badge/LICENCE-MIT.svg?variant=ghost&amp;font=geist-mono&amp;mode=light&amp;logo=lu:Scale" /></picture></a>
 </p>

@@ -27,7 +27,6 @@ A Mac menu bar app that writes a work update from your own git commits. Tagline:
 - `TrailTextView` draws the trails and counts over the text, matched by project name. They are never part of the text, so what gets copied stays plain.
 - `TrailTextView` needs the older `NSLayoutManager` text system to find where each heading sits.
 - The README demo uses made-up projects. Never show real project names in public pictures.
-- To release, raise the version in `Info.plist`, build, zip with `ditto -c -k --keepParent build.noindex/Contrail.app Contrail.zip` and attach it to a GitHub release. Then update `version` and `sha256` in `Casks/contrail.rb` in the `smokey18/homebrew-tap` repo. Also raise `v=` in the README release badge links, because the badge service caches the old version.
+- To release, raise the version in `Info.plist`, build, zip with `ditto -c -k --keepParent build.noindex/Contrail.app Contrail.zip` and attach it to a GitHub release. Then update `version` and `sha256` in `Casks/contrail.rb` in the `smokey18/homebrew-tap` repo. Also change the version in both README release badge links. It is typed in because the badge service keeps showing the old release.
 - Commits made on GitHub's website use a private `users.noreply.github.com` email. They count as yours when the author name matches `git config user.name`.
-- Don't open the README badge links while a repo is private. The badge service caches "invalid repository".
 - The first launch waits a moment before opening the window. Any sooner, the menu bar icon has no position yet and the window hides itself.
