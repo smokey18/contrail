@@ -61,3 +61,13 @@ struct SettingsView: View {
         }
     }
 }
+
+final class SettingsWindow: NSWindow {
+    override func sendEvent(_ event: NSEvent) {
+        if event.type == .leftMouseDown, firstResponder is NSText {
+            let clicked = contentView?.superview?.hitTest(event.locationInWindow)
+            if !(clicked is NSText || clicked is NSTextField) { makeFirstResponder(nil) }
+        }
+        super.sendEvent(event)
+    }
+}

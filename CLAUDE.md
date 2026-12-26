@@ -15,7 +15,7 @@ A Mac menu bar app that writes a work update from your own git commits. Tagline:
 - The copied update is read by people who aren't developers. Keep it free of jargon, ticket numbers and code marks, and let people give each project a friendly name.
 - A version bump says "Prepared release", because a commit doesn't prove it went out.
 - Worktrees share one history, so `ProjectFinder` lists them once.
-- The update window never appears by itself. It opens from the icon, the shortcut, or opening the app again.
+- The update window never appears by itself once a folder is chosen. It opens from the icon, the shortcut, or opening the app again. Before that, it opens at launch, because a crowded menu bar can hide the icon.
 - The window does not activate the app, so closing it returns you to the app you were in. Copy and paste keys still need the Edit menu in `App`.
 - To try it without saving folders: `open build.noindex/Contrail.app --args -folders '("/path")'`, then open it again to show the window.
 - Version 2 may add GitHub, pull requests and reviews. Nothing for it exists yet.
@@ -28,3 +28,6 @@ A Mac menu bar app that writes a work update from your own git commits. Tagline:
 - `TrailTextView` needs the older `NSLayoutManager` text system to find where each heading sits.
 - The README demo uses made-up projects. Never show real project names in public pictures.
 - To release, raise the version in `Info.plist`, build, zip with `ditto -c -k --keepParent build.noindex/Contrail.app Contrail.zip` and attach it to a GitHub release. Then update `version` and `sha256` in `Casks/contrail.rb` in the `smokey18/homebrew-tap` repo. Also raise `v=` in the README release badge links, because the badge service caches the old version.
+- Commits made on GitHub's website use a private `users.noreply.github.com` email. They count as yours when the author name matches `git config user.name`.
+- Don't open the README badge links while a repo is private. The badge service caches "invalid repository".
+- The first launch waits a moment before opening the window. Any sooner, the menu bar icon has no position yet and the window hides itself.

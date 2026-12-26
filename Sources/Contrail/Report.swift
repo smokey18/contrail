@@ -66,14 +66,14 @@ nonisolated struct Report {
     init(_ selection: Selection, histories: [History], now: Date, calendar: Calendar = .current) {
         let dates = selection.dates(now: now, calendar: calendar)
         self.dates = dates
-        entries = histories.compactMap { history in
+        entries = Dictionary(grouping: histories, by: \.project.name).values.compactMap { sameName in
             var seen = Set<String>()
-            let updates = history.commits
+            let updates = sameName.flatMap(\.commits)
                 .filter { dates.contains($0.written) }
                 .sorted { $0.written < $1.written }
                 .map { Update($0.message) }
                 .filter { seen.insert($0.text.lowercased()).inserted }
-            return updates.isEmpty ? nil : Entry(project: history.project, lines: Self.lines(updates), updates: updates.count)
+            return updates.isEmpty ? nil : Entry(project: sameName[0].project, lines: Self.lines(updates), updates: updates.count)
         }
         .sorted { ($1.updates, $0.project.name) < ($0.updates, $1.project.name) }
     }

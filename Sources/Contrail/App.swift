@@ -26,6 +26,12 @@ import SwiftUI
         statusItem.button?.action = #selector(iconClicked)
         statusItem.button?.sendAction(on: [.leftMouseDown, .rightMouseDown])
         Hotkey.start { [weak self] in self?.toggleUpdate() }
+        if Settings.folders.isEmpty {
+            Task {
+                try? await Task.sleep(for: .seconds(0.6))
+                showUpdate()
+            }
+        }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
@@ -92,15 +98,17 @@ import SwiftUI
     @objc private func openSettings() {
         let window = settingsWindow ?? makeSettingsWindow()
         settingsWindow = window
-        if !window.isVisible { window.center() }
+        let isOpening = !window.isVisible
+        if isOpening { window.center() }
         desk.look()
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
         window.orderFrontRegardless()
+        if isOpening { window.makeFirstResponder(nil) }
     }
 
     private func makeSettingsWindow() -> NSWindow {
-        let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(desk: desk)))
+        let window = SettingsWindow(contentViewController: NSHostingController(rootView: SettingsView(desk: desk)))
         window.title = "\(appName) Settings"
         window.styleMask = [.titled, .closable]
         window.isReleasedWhenClosed = false

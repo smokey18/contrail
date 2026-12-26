@@ -16,12 +16,8 @@ nonisolated enum ProjectFinder {
             )
             while let item = everything?.nextObject() as? URL, !Task.isCancelled {
                 guard (try? item.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true else { continue }
-                if skipped.contains(item.lastPathComponent) {
-                    everything?.skipDescendants()
-                    continue
-                }
                 note(item, in: &found)
-                if everything!.level >= deepest { everything?.skipDescendants() }
+                if skipped.contains(item.lastPathComponent) || everything!.level >= deepest { everything?.skipDescendants() }
             }
         }
         return named(Array(found.values))
@@ -33,7 +29,7 @@ nonisolated enum ProjectFinder {
         guard FileManager.default.fileExists(atPath: git.path, isDirectory: &isDirectory) else { return }
         let project = Project(path: folder.path, name: folder.lastPathComponent)
         if isDirectory.boolValue {
-            found[git.path] = project
+            found[git.resolvingSymlinksInPath().path] = project
         } else if let shared = sharedHistory(git, folder: folder), found[shared] == nil {
             found[shared] = project
         }

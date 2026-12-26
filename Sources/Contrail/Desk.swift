@@ -100,13 +100,14 @@ import Observation
     }
 
     private func tally() {
-        days = Day.lastSeven(histories: histories, now: now)
+        days = Day.lastSeven(histories: histories.map(named), now: now)
         lastWorked = Day.lastWorked(histories: histories, now: now)
     }
 
     func rename(_ project: Project, to name: String) {
         names[project.path] = name.isEmpty ? nil : name
         Settings.names = names
+        tally()
     }
 
     private func named(_ history: History) -> History {

@@ -11,6 +11,12 @@ nonisolated struct Update: Equatable {
             .replacing(/\s*\((?:[A-Za-z]+ )?#\d+\)/, with: "")
             .replacing("`", with: "")
             .trimmingCharacters(in: .whitespaces)
+        if let ticket = text.prefixMatch(of: /\[[A-Z][A-Z0-9]+-\d+\]:?\s*|[A-Z][A-Z0-9]+-\d+:\s+/) { text.removeSubrange(ticket.range) }
+        if let undone = text.wholeMatch(of: /(?:revert: +|Revert ")(.+?)"?/) {
+            self.text = "Undid: \(Self(String(undone.1)).text)"
+            kind = .change
+            return
+        }
         while let mark = text.prefixMatch(of: /(?:fixup|squash|amend)! */) { text.removeSubrange(mark.range) }
 
         var type: (label: String, kind: Kind)?
@@ -30,6 +36,8 @@ nonisolated struct Update: Equatable {
         let isRoutine = type == nil || type?.kind == .internalWork
         if scope.hasPrefix("deps") || first == "bump" || isRoutine && text.contains(/(?i)\b(?:dependenc(?:y|ies)|(?:npm|composer) (?:packages?|updates?))\b/) {
             kind = .packages
+        } else if text.allSatisfy(\.isASCII), !text.contains(" "), type == nil || Self.verbs[first] != nil {
+            kind = .internalWork
         } else {
             kind = type?.kind ?? Self.kinds[first] ?? .change
         }
@@ -94,7 +102,7 @@ nonisolated struct Update: Equatable {
     private static let types: [String: (label: String, kind: Kind)] = [
         "feat": ("Added", .new), "feature": ("Added", .new),
         "fix": ("Fixed", .fix), "bugfix": ("Fixed", .fix), "hotfix": ("Fixed", .fix),
-        "perf": ("Made faster", .change), "revert": ("Undid", .change),
+        "perf": ("Made faster", .change),
         "docs": ("Documentation", .internalWork), "doc": ("Documentation", .internalWork),
         "refactor": ("Tidied up", .internalWork), "style": ("Styling", .internalWork),
         "test": ("Tests", .internalWork), "tests": ("Tests", .internalWork),

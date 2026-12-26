@@ -6,7 +6,7 @@ nonisolated struct Git {
 
     init?() {
         let isAppleGitReady = Self.run("/usr/bin/xcode-select", ["-p"])?.status == 0
-        let places = ["/opt/homebrew/bin/git", "/usr/local/bin/git"] + (isAppleGitReady ? ["/usr/bin/git"] : [])
+        let places = ["/opt/homebrew/bin/git", "/usr/local/bin/git", "/opt/local/bin/git"] + (isAppleGitReady ? ["/usr/bin/git"] : [])
         guard let working = places.first(where: {
             FileManager.default.isExecutableFile(atPath: $0) && Self.run($0, ["--version"])?.status == 0
         }) else { return nil }
@@ -16,23 +16,25 @@ nonisolated struct Git {
     func commits(in project: Project, now: Date) -> [Commit]? {
         guard let config = Self.run(path, ["-C", project.path, "config", "user.email"]) else { return nil }
         let email = config.output.trimmingCharacters(in: .whitespacesAndNewlines)
+        let name = Self.run(path, ["-C", project.path, "config", "user.name"])?.output.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         guard config.status == 0, !email.isEmpty else { return config.status == 1 ? [] : nil }
 
         let since = Int(now.timeIntervalSince1970) - Self.daysRead * 86400
         guard let history = Self.run(path, [
             "-C", project.path, "log", "--branches", "--no-merges", "--no-show-signature", "--encoding=UTF-8",
-            "-z", "--since=@\(since)", "--format=%ae%x1f%at%x1f%s",
+            "-z", "--since=@\(since)", "--format=%ae%x1f%an%x1f%at%x1f%s",
         ]), history.status == 0 else { return nil }
-        return Self.parse(history.output, email: email)
+        return Self.parse(history.output, email: email, name: name)
     }
 
-    static func parse(_ output: String, email: String) -> [Commit] {
+    static func parse(_ output: String, email: String, name: String) -> [Commit] {
         output.split(separator: "\0").compactMap { record in
-            let parts = record.split(separator: "\u{1f}", maxSplits: 2, omittingEmptySubsequences: false)
-            guard parts.count == 3, parts[0].lowercased() == email.lowercased(),
-                  let seconds = TimeInterval(parts[1]), !parts[2].isEmpty
+            let parts = record.split(separator: "\u{1f}", maxSplits: 3, omittingEmptySubsequences: false)
+            let isMadeOnGitHub = parts[0].hasSuffix("@users.noreply.github.com") && parts.count > 1 && !name.isEmpty && parts[1] == name
+            guard parts.count == 4, parts[0].lowercased() == email.lowercased() || isMadeOnGitHub,
+                  let seconds = TimeInterval(parts[2]), !parts[3].isEmpty
             else { return nil }
-            return Commit(written: Date(timeIntervalSince1970: seconds), message: String(parts[2]))
+            return Commit(written: Date(timeIntervalSince1970: seconds), message: String(parts[3]))
         }
     }
 

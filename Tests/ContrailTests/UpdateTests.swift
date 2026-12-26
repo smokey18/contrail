@@ -18,6 +18,9 @@ struct UpdateTests {
         ("fix: open the app store on ios (#142)", "Now opens the app store on iOS"),
         ("feat: add `google` sign in", "Added Google sign in"),
         ("fix: verify changed emails, hide old accounts and use english names", "Verified changed emails, hid old accounts and used English names"),
+        ("[ABC-12] add the thing", "Added the thing"),
+        ("revert: feat: add gift cards", "Undid: Added gift cards"),
+        ("Revert \"feat: add gift cards\"", "Undid: Added gift cards"),
         ("signup page copy", "Signup page copy"),
         ("iOS build works again", "iOS build works again"),
         ("note: this is not a known type", "Note: this is not a known type"),
@@ -30,6 +33,7 @@ struct UpdateTests {
         ("feat: add gift cards", Update.Kind.new), ("fix: correct the price", .fix), ("Add gift cards", .new),
         ("chore(deps): update laravel", .packages), ("chore: npm dependency updates", .packages),
         ("test: cover manual gaps", .internalWork), ("chore: release 2.4.0", .change), ("feat: add dependency graph", .new),
+        ("wip", .internalWork), (".", .internalWork), ("fix:", .internalWork), ("feat: notifications", .new), ("feat: 添加登录", .new),
     ])
     func `each message is sorted by what it means to a reader`(message: String, expected: Update.Kind) {
         #expect(Update(message).kind == expected)

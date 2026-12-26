@@ -67,12 +67,24 @@ struct ReportTests {
         #expect(report.updates == 5)
     }
 
+    @Test func `projects with the same friendly name become one`() {
+        let histories = ["/site", "/server"].map {
+            History(project: Project(path: $0, name: "Web app"), commits: [Commit(written: date(23, 9), message: "add \($0.dropFirst()) page")])
+        }
+        let report = Report(.day(date(23, 0)), histories: histories, now: date(23, 10), calendar: calendar)
+        #expect(report.entries.map(\.updates) == [2])
+    }
+
     @Test func `there is no last working day without earlier commits`() {
         #expect(Day.lastWorked(histories: histories([Commit(written: date(23, 9), message: "add a")]), now: date(23, 10), calendar: calendar) == nil)
     }
 
     @Test func `only my own commits are read`() {
-        let output = "Me@work.com\u{1f}1700000000\u{1f}add a\0notme@work.com\u{1f}1700000000\u{1f}add b\0"
-        #expect(Git.parse(output, email: "me@work.com").map(\.message) == ["add a"])
+        let output = """
+        Me@work.com\u{1f}Me\u{1f}1700000000\u{1f}add a\0notme@work.com\u{1f}Me\u{1f}1700000000\u{1f}add b\0\
+        1+me@users.noreply.github.com\u{1f}Me\u{1f}1700000000\u{1f}add c\0\
+        2+you@users.noreply.github.com\u{1f}You\u{1f}1700000000\u{1f}add d\0
+        """
+        #expect(Git.parse(output, email: "me@work.com", name: "Me").map(\.message) == ["add a", "add c"])
     }
 }

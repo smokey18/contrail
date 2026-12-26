@@ -33,6 +33,8 @@ final class UpdatePanel: NSPanel {
         orderOut(nil)
     }
 
+    override func performClose(_ sender: Any?) { orderOut(nil) }
+
     override func sendEvent(_ event: NSEvent) {
         let isComposing = (firstResponder as? NSTextView)?.hasMarkedText() == true
         if event.type == .keyDown, event.keyCode == 53, !isComposing {

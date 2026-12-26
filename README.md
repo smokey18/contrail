@@ -58,4 +58,4 @@ In Settings, you can give a project a friendlier name, such as "Web app", or lea
 
 ## Private
 
-Everything stays on your Mac. There's no account, and Contrail never uses the internet. It only reads your projects and never changes them. It shows commits from the last 90 days made with your own git email.
+Everything stays on your Mac. There's no account, and Contrail never uses the internet. It only reads your projects and never changes them. It shows commits from the last 90 days made with your own git email, and ones you made on GitHub's website under the same name.
