@@ -52,10 +52,18 @@ Your commits are written for developers. Your update might not be, so Contrail t
 | `feat: add google sign in (#142)` | Added Google sign in |
 | `chore(deps): bump laravel` | Updated packages |
 
-New work comes first, then fixes. Tests and tidying up become one short line. There's no AI, so it's only as clear as your commit messages.
+New work comes first, then fixes. Tests and tidying up become one short line. It's only as clear as your commit messages.
 
 In Settings, you can give a project a friendlier name, such as "Web app", or leave it out. You can also change the shortcut and open Contrail at login.
 
+## Clearer wording with AI, if you want it
+
+Add your own [Google Gemini key](https://aistudio.google.com/apikey) in Settings and a **Make it clearer** button appears. It rewrites your update in plainer words. You can pick which Gemini model to use and test your key there too. AI can get things wrong, so read it before you send it. **Start over** brings back the original.
+
+When you click the button, the words in that update go to Google, but never your code. With a free key, Google may use them to improve its products and people may read them, so don't send anything confidential. See [Google's terms](https://ai.google.dev/gemini-api/terms).
+
+Your key is kept in your Mac's Keychain. After you update Contrail, your Mac may ask for your login password before Contrail can read the key again. That's your Mac checking with you. Click **Always Allow** and it won't ask again until the next update.
+
 ## Private
 
-Everything stays on your Mac. There's no account, and Contrail never uses the internet. It only reads your projects and never changes them. It shows commits from the last 90 days made with your own git email, and ones you made on GitHub's website under the same name.
+Without a Gemini key, everything stays on your Mac and Contrail never uses the internet. There's no account. It only reads your projects and never changes them. It shows commits from the last 90 days made with your own git email, and ones you made on GitHub's website under the same name.

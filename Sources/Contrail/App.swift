@@ -111,6 +111,7 @@ import SwiftUI
         let window = SettingsWindow(contentViewController: NSHostingController(rootView: SettingsView(desk: desk)))
         window.title = "\(appName) Settings"
         window.styleMask = [.titled, .closable]
+        window.appearance = NSAppearance(named: .darkAqua)
         window.isReleasedWhenClosed = false
         return window
     }

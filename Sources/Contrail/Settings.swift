@@ -20,6 +20,11 @@ enum Settings {
         set { UserDefaults.standard.set(newValue, forKey: "names") }
     }
 
+    static var geminiModel: String {
+        get { UserDefaults.standard.string(forKey: "geminiModel") ?? Gemini.recommended }
+        set { UserDefaults.standard.set(newValue, forKey: "geminiModel") }
+    }
+
     static var shortcut: Shortcut {
         get {
             UserDefaults.standard.data(forKey: "shortcut").flatMap { try? JSONDecoder().decode(Shortcut.self, from: $0) } ?? Shortcut()

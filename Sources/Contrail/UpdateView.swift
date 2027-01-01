@@ -79,6 +79,9 @@ struct UpdateView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.leading, 6)
             }
+            if desk.problem == nil, desk.hasGeminiKey, !report.entries.isEmpty || draft != nil {
+                rewriter(report, draft).padding(.leading, 6)
+            }
             HStack(spacing: 6) {
                 Button("Settings", systemImage: "gearshape", action: openSettings)
                     .labelStyle(.iconOnly)
@@ -87,12 +90,41 @@ struct UpdateView: View {
                     .contentShape(.rect)
                     .help("Settings")
                 if desk.problem == nil, report.updates > 0 {
-                    Text(summary(report)).font(.system(size: 12))
+                    ViewThatFits(in: .horizontal) {
+                        Text(summary(report)).lineLimit(1)
+                        Text(count(report)).lineLimit(1)
+                    }
+                    .font(.system(size: 12))
+                    .help(summary(report))
+                    .accessibilityElement()
+                    .accessibilityLabel(summary(report))
                 }
-                Spacer()
+                Spacer(minLength: 0)
                 action(report, draft)
             }
             .foregroundStyle(.white.opacity(0.66))
+        }
+    }
+
+    @ViewBuilder private func rewriter(_ report: Report, _ draft: Desk.Draft?) -> some View {
+        if desk.isRewriting {
+            HStack(spacing: 8) {
+                ProgressView().controlSize(.small)
+                Text("Making it clearer…")
+                Spacer()
+                Button("Stop") { desk.stopRewriting() }.buttonStyle(PillButton(isMain: false))
+            }
+        } else if draft?.isClearer == true {
+            Text("Rewritten by AI. Check it before you copy it.").foregroundStyle(.white.opacity(0.66))
+        } else {
+            VStack(alignment: .leading, spacing: 8) {
+                if !desk.rewriteProblem.isEmpty {
+                    Text(desk.rewriteProblem).foregroundStyle(Color.amber).fixedSize(horizontal: false, vertical: true)
+                }
+                Button("Make it clearer") { desk.makeClearer(report) }
+                    .buttonStyle(PillButton(isMain: false))
+                    .help("Sends the text of this update to Google Gemini")
+            }
         }
     }
 
@@ -102,9 +134,11 @@ struct UpdateView: View {
         } else if !report.entries.isEmpty || draft != nil {
             let text = draft?.text ?? report.text
             if draft != nil {
-                Button("Start over") { desk.startOver() }.buttonStyle(PillButton(isMain: false))
+                Button("Start over") { desk.startOver() }.buttonStyle(PillButton(isMain: false, isLarge: true))
             }
-            Button(copied == text ? "Copied" : "Copy") { copy(text) }
+            Button { copy(text) } label: {
+                Text("Copied").hidden().overlay { Text(copied == text ? "Copied" : "Copy") }
+            }
                 .buttonStyle(PillButton(isMain: true))
                 .keyboardShortcut(.return, modifiers: .command)
                 .help("Command and Return")
@@ -126,7 +160,9 @@ struct UpdateView: View {
         switch problem {
         case .noFolders, .noProjects: chooseFolders()
         case .noGit: desk.look()
-        case .allLeftOut: openSettings()
+        case .allLeftOut:
+            desk.settingsTab = .projects
+            openSettings()
         }
     }
 
@@ -161,8 +197,10 @@ struct UpdateView: View {
 
     private func summary(_ report: Report) -> String {
         let projects = report.entries.count
-        return "\(report.updates) \(report.updates == 1 ? "update" : "updates") from \(projects) \(projects == 1 ? "project" : "projects")"
+        return "\(count(report)) from \(projects) \(projects == 1 ? "project" : "projects")"
     }
+
+    private func count(_ report: Report) -> String { "\(report.updates) \(report.updates == 1 ? "update" : "updates")" }
 
     private func copy(_ text: String) {
         NSPasteboard.general.clearContents()
@@ -205,17 +243,19 @@ private extension Desk.Problem {
 
 private struct PillButton: ButtonStyle {
     let isMain: Bool
+    var isLarge = false
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func makeBody(configuration: Configuration) -> some View {
+        let isLarge = isMain || isLarge
         configuration.label
-            .font(.system(size: isMain ? 13 : 12, weight: .semibold))
+            .font(.system(size: isLarge ? 13 : 12, weight: .semibold))
             .lineLimit(1)
             .fixedSize()
             .foregroundStyle(isMain ? Color.night : .white.opacity(0.9))
-            .padding(.horizontal, isMain ? 16 : 11)
-            .frame(height: isMain ? 30 : 24)
+            .padding(.horizontal, isLarge ? 16 : 11)
+            .frame(height: isLarge ? 30 : 24)
             .background(isMain ? Color.amber : .white.opacity(0.12), in: .capsule)
             .contentShape(.capsule)
             .opacity(isEnabled ? configuration.isPressed ? 0.85 : 1 : 0.4)

@@ -6,11 +6,14 @@ import Observation
         let start: Date
         let original: String
         var text: String
+        var isClearer = false
+        var typed: String?
     }
 
     enum Problem { case noFolders, noGit, noProjects, allLeftOut }
 
     var selection = Selection.day(Calendar.current.startOfDay(for: Date()))
+    var settingsTab = SettingsView.Tab.general
     private(set) var days = Day.lastSeven(histories: [], now: Date())
     private(set) var lastWorked: Date?
     private(set) var folders = Settings.folders
@@ -19,11 +22,19 @@ import Observation
     private(set) var projects: [Project] = []
     private(set) var unreadable: [String] = []
     private(set) var isLooking = false
+    private(set) var hasGeminiKey = GeminiKey.exists
+    private(set) var geminiModels: [Gemini.Model] = []
+    var geminiModel = Settings.geminiModel {
+        didSet { Settings.geminiModel = geminiModel }
+    }
+    private(set) var isRewriting = false
+    private(set) var rewriteProblem = ""
     private var hasGit = true
     private var histories: [History] = []
     private var now = Date()
     private var drafts: [Selection: Draft] = [:]
     @ObservationIgnored private var search: Task<Void, Never>?
+    @ObservationIgnored private var rewriting: Task<Void, Never>?
 
     var today: Selection { .day(Calendar.current.startOfDay(for: now)) }
 
@@ -42,11 +53,103 @@ import Observation
     }
 
     func edit(_ text: String, of report: Report) {
-        let original = draft(for: report)?.original ?? report.text
-        drafts[selection] = text == report.text ? nil : Draft(start: report.dates.lowerBound, original: original, text: text)
+        let before = draft(for: report)
+        drafts[selection] = text == report.text ? nil : Draft(
+            start: report.dates.lowerBound, original: before?.original ?? report.text, text: text, typed: before?.typed
+        )
     }
 
-    func startOver() { drafts[selection] = nil }
+    func startOver() {
+        drafts[selection] = drafts[selection].flatMap { draft in
+            draft.typed.map { Draft(start: draft.start, original: draft.original, text: $0) }
+        }
+    }
+
+    func makeClearer(_ report: Report) {
+        let selection = selection
+        let before = draft(for: report)
+        let text = before?.text ?? report.text
+        let current = drafts[selection]?.text
+        isRewriting = true
+        rewriteProblem = ""
+        rewriting = Task {
+            defer { isRewriting = false }
+            guard let key = await GeminiKey.read() else {
+                rewriteProblem = Self.unreadableKey
+                return
+            }
+            do {
+                let clearer = try await Gemini.rewrite(text, key: key, model: geminiModel)
+                guard !Task.isCancelled, drafts[selection]?.text == current else { return }
+                guard clearer != text else {
+                    rewriteProblem = "This update is already clear. Nothing was changed."
+                    return
+                }
+                drafts[selection] = Draft(
+                    start: report.dates.lowerBound, original: before?.original ?? report.text, text: clearer, isClearer: true, typed: before?.text
+                )
+            } catch {
+                guard !Task.isCancelled else { return }
+                rewriteProblem = Self.explain(error)
+            }
+        }
+    }
+
+    func stopRewriting() { rewriting?.cancel() }
+
+    func saveGeminiKey(_ key: String) async -> String {
+        do {
+            geminiModels = try await Gemini.models(key: key)
+        } catch {
+            return Self.explain(error)
+        }
+        hasGeminiKey = GeminiKey.save(key)
+        return hasGeminiKey ? "" : "Your Mac couldn't save the key. Try again."
+    }
+
+    func removeGeminiKey() -> String {
+        guard GeminiKey.delete() else { return "Your Mac couldn't remove the key. Try again." }
+        hasGeminiKey = false
+        geminiModels = []
+        return ""
+    }
+
+    func findGeminiModels() async -> String {
+        guard hasGeminiKey, geminiModels.isEmpty else { return "" }
+        guard let key = await GeminiKey.read() else { return Self.unreadableKey }
+        do {
+            geminiModels = try await Gemini.models(key: key)
+            return ""
+        } catch {
+            return Self.explain(error)
+        }
+    }
+
+    func testGemini() async -> (worked: Bool, message: String) {
+        guard let key = await GeminiKey.read() else { return (false, Self.unreadableKey) }
+        do {
+            let answer = try await Gemini.rewrite("• Added: search cakes by allergen", key: key, model: geminiModel)
+            return (true, "It works. \u{201C}Added: search cakes by allergen\u{201D} became \u{201C}\(answer.dropFirst(2))\u{201D}.")
+        } catch {
+            return (false, Self.explain(error))
+        }
+    }
+
+    private static let unreadableKey = "Your Gemini key couldn't be read. Remove it in Settings, then add it again."
+
+    private static func explain(_ error: any Error) -> String {
+        log.error("Gemini did not answer: \(error)")
+        return switch error {
+        case Gemini.Problem.key: "Google didn't accept this Gemini key. Make sure you copied all of it."
+        case Gemini.Problem.limit: "You've reached Google's limit for now. Try again later."
+        case Gemini.Problem.notFree: "This model isn't free with your key. Pick another one in Settings."
+        case Gemini.Problem.unavailable: "Your key can't use this model. Pick another one in Settings."
+        case URLError.timedOut: "This model took too long. Try again, or pick another one in Settings."
+        case Gemini.Problem.busy: "Google is busy right now. Try again in a minute."
+        case is URLError: "Couldn't reach Google. Check your internet."
+        default: "That didn't work. Try again."
+        }
+    }
 
     func look() {
         search?.cancel()
@@ -57,6 +160,7 @@ import Observation
             tally()
         }
         isLooking = true
+        rewriteProblem = ""
         search = Task { [folders, leftOut, now] in
             let found = await Self.findings(folders: folders, leftOut: leftOut, now: now)
             guard !Task.isCancelled else { return }

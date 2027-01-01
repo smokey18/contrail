@@ -13,6 +13,7 @@ struct ShortcutRecorder: View {
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didResignKeyNotification)) { _ in
             if monitor != nil { stop() }
         }
+        .onDisappear { if monitor != nil { stop() } }
     }
 
     private func record() {
